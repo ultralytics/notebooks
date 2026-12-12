@@ -35,11 +35,7 @@ for lang, path in enumerate((Path("README.md"), Path("README.zh-CN.md"))):
                 f"[Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/{source})",
                 f"[Studio Lab](https://studiolab.sagemaker.aws/import/github/{source})",
             ]
-            links.extend(
-                f"[{labels[lang]}]({notebook[key]})"
-                for key, labels in resources.items()
-                if notebook.get(key)
-            )
+            links.extend(f"[{labels[lang]}]({notebook[key]})" for key, labels in resources.items() if notebook.get(key))
             catalog.append(f"- **[{notebook['title']}]({file})** · {' · '.join(links)}")
         catalog.append("")
 
