@@ -1,102 +1,52 @@
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+"""Generate both notebook catalogs from docs/notebooks-data.yml."""
 
-# This file updates the notebooks table within the README files. It ensures that any
-# newly added or modified notebooks are automatically reflected in the documentation.
+from pathlib import Path
 
 import yaml
 
-with open("docs/notebooks-data.yml") as f:
-    data = yaml.safe_load(f)
+groups = yaml.safe_load(Path("docs/notebooks-data.yml").read_text(encoding="utf-8"))
+resources = {
+    "documentation": ("Guide", "文档"),
+    "youtube": ("Video", "视频"),
+    "blog": ("Blog", "博客"),
+    "discussion": ("Discussion", "讨论"),
+    "arxiv": ("Paper", "论文"),
+    "github": ("GitHub", "GitHub"),
+}
+sections = {
+    "Train a detector or segmenter": "训练检测或分割模型",
+    "Validate and predict": "验证与预测",
+    "Analyze video": "视频分析",
+    "Vision and language": "视觉与语言",
+}
 
+for lang, path in enumerate((Path("README.md"), Path("README.zh-CN.md"))):
+    catalog = []
+    for group, notebooks in groups.items():
+        catalog.extend((f"## {sections[group] if lang else group}", ""))
+        for notebook in notebooks:
+            file = notebook["file"]
+            if not Path(file).is_file():
+                raise FileNotFoundError(file)
+            source = f"ultralytics/notebooks/blob/main/{file}"
+            links = [
+                f"[Colab](https://colab.research.google.com/github/{source})",
+                f"[Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/{source})",
+                f"[Studio Lab](https://studiolab.sagemaker.aws/import/github/{source})",
+            ]
+            links.extend(
+                f"[{labels[lang]}]({notebook[key]})"
+                for key, labels in resources.items()
+                if notebook.get(key)
+            )
+            catalog.append(f"- **[{notebook['title']}]({file})** · {' · '.join(links)}")
+        catalog.append("")
 
-def center_badges(*badges):
-    """Center align badges, handling empty cells."""
-    non_empty = [badge for badge in badges if badge.strip()]
-    if not non_empty:
-        return "<div align='center'>-</div>"
-    return f"<div align='center'>{' '.join(non_empty)}</div>"
-
-
-# Generate table with proper alignment
-table = [
-    "| Notebook | Open in colab / kaggle / sagemaker studio | Supporting materials | Documentation / arXiv / Repository |",
-    "|--------|:----------------------:|:-------------------:|:-------------------------------:|",
-]
-
-for notebook in data["notebooks"]:
-    # Title link
-    title_link = f'<a href="{notebook["file"]}">{notebook["title"]}</a>'
-
-    # Generate all badges
-    colab_url = f"https://colab.research.google.com/github/ultralytics/notebooks/blob/main/{notebook['file']}"
-    colab_badge = f"[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)]({colab_url})"
-
-    kaggle_url = (
-        f"https://kaggle.com/kernels/welcome?src=https://github.com/ultralytics/notebooks/blob/main/{notebook['file']}"
+    readme = path.read_text(encoding="utf-8")
+    start = readme.index("<!-- TABLE_START -->") + len("<!-- TABLE_START -->")
+    end = readme.index("<!-- TABLE_END -->", start)
+    path.write_text(
+        readme[:start] + "\n\n" + "\n".join(catalog) + "\n" + readme[end:],
+        encoding="utf-8",
     )
-    kaggle_badge = f"[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)]({kaggle_url})"
-
-    amazon_sagemaker_url = (
-        f"https://studiolab.sagemaker.aws/import/github/ultralytics/notebooks/blob/main/{notebook['file']}"
-    )
-    amazon_sagemaker_badge = (
-        f"[![Open in SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)]({amazon_sagemaker_url})"
-    )
-
-    youtube_badge = (
-        f"[![Watch on YouTube](https://badges.aleen42.com/src/youtube.svg)]({notebook['youtube']})"
-        if notebook.get("youtube")
-        else ""
-    )
-    dataset_badge = (
-        f"[![Ultralytics Dataset](https://img.shields.io/badge/Dataset-%23ff1b6c?logo=ultralytics)]({notebook['dataset']})"
-        if notebook.get("dataset")
-        else ""
-    )
-    blog_badge = (
-        f"[![Ultralytics Blog](https://img.shields.io/badge/Blog-%23111F68?logo=ultralytics)]({notebook['blog']})"
-        if notebook.get("blog")
-        else ""
-    )
-    arxiv_badge = (
-        f"[![Read arXiv paper](https://img.shields.io/badge/arXiv-{notebook['arxiv'].split('/')[-1]}-b31b1b.svg)]({notebook['arxiv']})"
-        if notebook.get("arxiv")
-        else ""
-    )
-    documentation_badge = (
-        f"[![Read Documentation](https://img.shields.io/badge/Documentation-042AFF?logo=ultralytics)]({notebook['documentation']})"
-        if notebook.get("documentation")
-        else ""
-    )
-    github_badge = (
-        f"[![GitHub](https://badges.aleen42.com/src/github.svg)]({notebook['github']})"
-        if notebook.get("github")
-        else ""
-    )
-
-    # Append row with proper centering
-    table.append(
-        f"| {title_link} | "
-        f"{center_badges(colab_badge, kaggle_badge, amazon_sagemaker_badge)} | "
-        f"{center_badges(youtube_badge, dataset_badge, blog_badge)} | "
-        f"{center_badges(arxiv_badge, documentation_badge, github_badge)} |"
-    )
-
-table_md = "\n".join(table)
-start_marker = "<!-- TABLE_START -->"
-end_marker = "<!-- TABLE_END -->"
-
-for readme_path in ("README.md", "README.zh-CN.md"):
-    with open(readme_path) as f:
-        readme = f.read()
-
-    start = readme.find(start_marker)
-    end = readme.find(end_marker)
-    if start == -1 or end == -1:
-        raise ValueError(f"Add {start_marker} and {end_marker} markers to {readme_path}.")
-
-    new_readme = readme[: start + len(start_marker)] + "\n\n" + table_md + "\n\n" + readme[end:]
-    with open(readme_path, "w") as f:
-        f.write(new_readme)
-
-print(f"✅ Updated tables with {len(data['notebooks'])} notebooks.")
