@@ -37,7 +37,7 @@
 
 你可以在 Ultralytics Docs 中了解 YOLO 任务，包括 [Detect](https://docs.ultralytics.com/tasks/detect)、[Segment](https://docs.ultralytics.com/tasks/segment)、[Semantic](https://docs.ultralytics.com/tasks/semantic)、[Depth](https://docs.ultralytics.com/tasks/depth)、[Classify](https://docs.ultralytics.com/tasks/classify)、[Pose](https://docs.ultralytics.com/tasks/pose) 和 [OBB](https://docs.ultralytics.com/tasks/obb)。
 
-下方的 notebook 目录由 [docs/notebooks-data.yml](docs/notebooks-data.yml) 自动生成，以便与发布到 Colab、Kaggle 和 SageMaker Studio Lab 的链接保持一致。 Studio Lab 仅供[已有账户的用户](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-lab-availability-change.html)使用。
+下方的 notebook 目录由 [docs/notebooks-data.yml](docs/notebooks-data.yml) 自动生成，以便与发布到 Colab、Kaggle 和 SageMaker Studio Lab 的链接保持一致。Studio Lab 仅供[已有账户的用户](https://docs.aws.amazon.com/sagemaker/latest/dg/studio-lab-availability-change.html)使用。
 
 为保持与文件名、Colab 链接以及公开 notebook 标题一一对应，下面目录中的 notebook 标题保留其规范英文名称。
 
