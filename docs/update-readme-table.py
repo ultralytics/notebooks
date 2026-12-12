@@ -19,7 +19,7 @@ def center_badges(*badges):
 
 # Generate table with proper alignment
 table = [
-    "| Notebook | Open in colab / kaggle / sagemaker studio | Supporting materials | Documentation / arXiv / Repository |",
+    "| Notebook | Open in Colab / Kaggle / SageMaker Studio Lab | Supporting materials | Documentation / arXiv / Repository |",
     "|--------|:----------------------:|:-------------------:|:-------------------------------:|",
 ]
 
@@ -40,7 +40,7 @@ for notebook in data["notebooks"]:
         f"https://studiolab.sagemaker.aws/import/github/ultralytics/notebooks/blob/main/{notebook['file']}"
     )
     amazon_sagemaker_badge = (
-        f"[![Open in SageMaker Studio Lab](https://studiolab.sagemaker.aws/studiolab.svg)]({amazon_sagemaker_url})"
+        f"[![Open in SageMaker Studio Lab](https://cdn.ul.run/i/b4bc3e83496d978d5764c9942087a70b.svg)]({amazon_sagemaker_url})"
     )
 
     youtube_badge = (
