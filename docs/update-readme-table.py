@@ -39,9 +39,7 @@ for notebook in data["notebooks"]:
     amazon_sagemaker_url = (
         f"https://studiolab.sagemaker.aws/import/github/ultralytics/notebooks/blob/main/{notebook['file']}"
     )
-    amazon_sagemaker_badge = (
-        f"[![Open in SageMaker Studio Lab](https://cdn.ul.run/i/b4bc3e83496d978d5764c9942087a70b.svg)]({amazon_sagemaker_url})"
-    )
+    amazon_sagemaker_badge = f"[![Open in SageMaker Studio Lab](https://cdn.ul.run/i/b4bc3e83496d978d5764c9942087a70b.svg)]({amazon_sagemaker_url})"
 
     youtube_badge = (
         f"[![Watch on YouTube](https://badges.aleen42.com/src/youtube.svg)]({notebook['youtube']})"
