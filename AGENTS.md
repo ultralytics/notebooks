@@ -1,8 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
-This repository (AGPL-3.0) holds the Ultralytics YOLO tutorial notebooks for Colab, Kaggle, and SageMaker Studio Lab, covering training, inference, export, and vision tasks. It is content only — there is no Python package to build or publish.
+Ultralytics YOLO tutorial notebooks for Colab, Kaggle, and SageMaker Studio Lab.
 
 ## Core Principles (CRITICAL)
 
@@ -31,28 +29,28 @@ After opening a PR:
 ## Commands
 
 ```bash
-uv venv && uv pip install ultralytics pytest "shapely>=2.0.0"           # install (as CI does; never bare pip install)
-pytest -m "not slow" tests/test_notebooks.py --maxfail=1 -p no:warnings # fast smoke tests (CI PR job)
-pytest -m "slow" tests/test_notebooks.py --maxfail=1 -p no:warnings     # SAM tests (scheduled CI only)
-pytest tests/test_notebooks.py::test_export_val_results                 # run one test
-python3 docs/update-readme-table.py                                     # regenerate README tables (needs pyyaml, run from repo root)
+uv venv && uv pip install ultralytics pytest "shapely>=2.0.0"           # as CI installs
+pytest -m "not slow" tests/test_notebooks.py --maxfail=1 -p no:warnings # PR CI job
+pytest -m "slow" tests/test_notebooks.py --maxfail=1 -p no:warnings     # SAM tests, daily scheduled CI only
+pytest tests/test_notebooks.py::test_export_val_results                 # one test
+uv run --no-project --with pyyaml python docs/update-readme-table.py    # regenerate README tables (repo root)
 ```
 
-- CI (`.github/workflows/ci.yml`) runs on `ubuntu-latest` with Python 3.14 via `ultralytics/actions/setup-uv@main` — a single Python version, no matrix, no coverage tooling; PRs run only the fast `notebook-smoke` job.
-- There is no local lint config (no pyproject/ruff/prettier files); formatting is applied in PRs by the Ultralytics Actions bot (`.github/workflows/format.yml`: Ruff, docformatter, Prettier, codespell).
+- CI (`.github/workflows/ci.yml`): `ubuntu-latest`, Python 3.14 only, no matrix or coverage. Formatting (Ruff, Prettier, codespell, Lychee) runs only via the Ultralytics Actions bot (`format.yml`); there is no local lint config.
 
-## Architecture
+## Where to look
 
-This is a content repository of 19 tutorial Jupyter notebooks (`notebooks/`) for Ultralytics YOLO — there is no Python package, no build, and no release/publish process (the repo's only GitHub release, v0.0.0, exists solely to host demo videos and images, including the demo video used by tests).
-
-- The notebook tables in `README.md` and `README.zh-CN.md` (between `TABLE_START`/`TABLE_END` markers) are generated from `docs/notebooks-data.yml` by `docs/update-readme-table.py`; never edit them by hand — edit the YAML and regenerate.
-- `.github/workflows/table.yml` triggers on any push touching that YAML or script (no branch filter) and commits both regenerated README tables to the pushed branch as `UltralyticsAssistant`.
-- `tests/test_notebooks.py` smoke-tests notebook scenarios by calling the `ultralytics` API directly (Solutions classes, val-export, SAM); it does not execute the `.ipynb` files.
-- The `notebook-sam` CI job runs only on the daily schedule (cron 08:00 UTC, gated by `github.event_name == 'schedule'`); PR runs execute only the fast job.
+- Notebooks → `notebooks/*.ipynb` (content only: no package, build, or release; merging to `main` publishes).
+- README catalog tables → `docs/notebooks-data.yml` + `docs/update-readme-table.py`, which rewrite the `TABLE_START`/`TABLE_END` blocks in `README.md` and `README.zh-CN.md`.
+- Tests → `tests/test_notebooks.py`: calls the `ultralytics` API directly (Solutions, val export, SAM); it never executes the `.ipynb` files.
 
 ## Conventions
 
-- Python and YAML files start with the `# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license` header — Ultralytics Actions adds these automatically; don't add or revert them manually.
-- All tests hit the live network: they download model weights, demo videos from GitHub releases, `ultralytics.com` assets, and the `coco8` dataset; downloaded `*.pt` weights land in the repo root and are gitignored.
-- `pytest.ini` defines the only custom marker, `slow`, reserved for heavyweight tests that run on scheduled CI only.
-- There is no version-bump or release process; changes ship by merging to `main`.
+- Never hand-edit the README tables: edit the YAML and regenerate. `.github/workflows/table.yml` regenerates and commits both tables on any push touching the YAML or script.
+- Notebooks install with `%pip install -U ultralytics ...` (active kernel, not `!pip`) and read API keys from env or `getpass`, never hardcoded.
+- The eight `how-to-train-*` notebooks carry the same "Export formats" table; keep it identical across all eight and in line with `ultralytics` export formats.
+
+## Pitfalls
+
+- `notebooks/how-to-use-ultralytics-yolo-with-sahi.ipynb` is an intentional deprecation stub pointing to the High Resolution Tiling notebook, so it is deliberately absent from the YAML and README tables.
+- All tests hit the network (weights, `coco8`, demo videos from this repo's `v0.0.0` release, which exists only to host assets); downloaded `*.pt` land in the repo root and are gitignored.
