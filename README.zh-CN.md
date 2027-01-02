@@ -8,7 +8,6 @@
 
 <div>
     <a href="https://github.com/ultralytics/notebooks/actions/workflows/ci.yml"><img src="https://github.com/ultralytics/notebooks/actions/workflows/ci.yml/badge.svg" alt="Notebook Smoke Tests"></a>
-    <a href="https://github.com/ultralytics/notebooks/actions/workflows/format.yml"><img src="https://github.com/ultralytics/notebooks/actions/workflows/format.yml/badge.svg" alt="Ultralytics Actions"></a>
     <a href="https://discord.com/invite/ultralytics"><img alt="Ultralytics Discord" src="https://img.shields.io/discord/1089800235347353640?logo=discord&logoColor=white&label=Discord&color=blue"></a>
     <a href="https://community.ultralytics.com"><img alt="Ultralytics Forums" src="https://img.shields.io/discourse/users?server=https%3A%2F%2Fcommunity.ultralytics.com&logo=discourse&label=Forums&color=blue"></a>
     <a href="https://www.reddit.com/r/ultralytics/"><img alt="Ultralytics Reddit" src="https://img.shields.io/reddit/subreddit-subscribers/ultralytics?style=flat&logo=reddit&logoColor=white&label=Reddit&color=blue"></a>
